@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Multi-step Form with Validation</title>
+  <style>
+    :root{--primary:#2563eb;--muted:#6b7280}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;line-height:1.4;padding:24px;background:#f8fafc}
+    .container{max-width:720px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;box-shadow:0 6px 20px rgba(2,6,23,.08)}
+    h1{font-size:20px;margin:0 0 8px}
+    .stepper{display:flex;gap:8px;margin:12px 0 20px}
+    .step{flex:1;padding:8px 12px;border-radius:6px;background:#eef2ff;color:#1e293b;text-align:center;font-weight:600;transition:background-color 0.3s ease, color 0.3s ease}
+    .step[aria-current="true"]{background:var(--primary);color:#fff}
+    form > fieldset{border:0;padding:0;margin:0;opacity:0;visibility:hidden;transition:opacity 0.3s ease, transform 0.3s ease}
+    form > fieldset.active{opacity:1;visibility:visible;transform:translateX(0)}
+    form > fieldset:not(.active){transform:translateX(-20px)}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input[type="text"],input[type="email"],input[type="password"],select{width:100%;padding:10px;border:1px solid #e6edf3;border-radius:6px}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .errors{color:#b91c1c;font-size:13px;margin-top:6px}
+    .actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+    button{padding:10px 14px;border-radius:6px;border:0;background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+    button[disabled]{opacity:.5;cursor:default}
+    .secondary{background:#f1f5f9;color:#0f172a}
+    .summary{background:#f8fafc;border:1px dashed #e2e8f0;padding:12px;border-radius:6px}
+    @media (max-width:560px){.row{flex-direction:column}}
+    @media (max-width:768px) {
+      body {
+        padding: 16px;
+      }
+      .container {
+        padding: 16px;
+        max-width: 100%;
+        margin: 0 12px;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      .stepper {
+        flex-direction: column;
+        gap: 6px;
+      }
+      .step {
+        padding: 10px 8px;
+        font-size: 14px;
+      }
+      .row {
+        gap: 10px;
+      }
+      input[type="text"], input[type="email"], input[type="password"], select {
+        padding: 8px;
+        font-size: 14px;
+      }
+      button {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+    }
+    @media (max-width:400px) {
+      body {
+        padding: 12px;
+      }
+      .container {
+        padding: 12px;
+        margin: 0 8px;
+      }
+      h1 {
+        font-size: 16px;
+      }
+      .step {
+        font-size: 12px;
+        padding: 8px 6px;
+      }
+      input[type="text"], input[type="email"], input[type="password"], select {
+        padding: 6px;
+        font-size: 12px;
+      }
+      button {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Checkout — multi-step form</h1>
+    <p class="hint">Complete each step; validation runs when you click "Next".</p>
+
+    <div class="stepper" role="tablist" aria-label="Form steps">
+      <div class="step" data-step="0" aria-current="true">1 — Personal</div>
+      <div class="step" data-step="1">2 — Account</div>
+      <div class="step" data-step="2">3 — Preferences</div>
+    </div>
+
+    <form id="multiStepForm" novalidate>
+      <fieldset data-step="0" class="active">
+        <legend class="sr-only">Personal</legend>
+        <div class="row">
+          <div class="col">
+            <label for="firstName">First name *</label>
+            <input id="firstName" name="firstName" type="text" required minlength="2" />
+            <div class="errors" data-error-for="firstName"></div>
+          </div>
+          <div class="col">
+            <label for="lastName">Last name *</label>
+            <input id="lastName" name="lastName" type="text" required minlength="2" />
+            <div class="errors" data-error-for="lastName"></div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" required />
+          <div class="errors" data-error-for="email"></div>
+        </div>
+      </fieldset>
+
+      <fieldset data-step="1">
+        <legend class="sr-only">Account</legend>
+        <div class="row">
+          <div class="col">
+            <label for="username">Username *</label>
+            <input id="username" name="username" type="text" required pattern="^[a-zA-Z0-9._-]{3,20}$" />
+            <div class="hint">3–20 characters: letters, numbers, dot, underscore, or hyphen</div>
+            <div class="errors" data-error-for="username"></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="col">
+            <label for="password">Password *</label>
+            <input id="password" name="password" type="password" required minlength="8" />
+            <div class="errors" data-error-for="password"></div>
+          </div>
+          <div class="col">
+            <label for="confirmPassword">Confirm password *</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" />
+            <div class="errors" data-error-for="confirmPassword"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset data-step="2">
+        <legend class="sr-only">Preferences</legend>
+        <div style="margin-bottom:12px">
+          <label for="plan">Choose plan *</label>
+          <select id="plan" name="plan" required>
+            <option value="">— choose —</option>
+            <option value="basic">Basic</option>
+            <option value="pro">Pro</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
+          <div class="errors" data-error-for="plan"></div>
+        </div>
+        <div>
+          <label>
+            <input id="tos" name="tos" type="checkbox" required /> I agree to the terms and privacy policy
+          </label>
+          <div class="errors" data-error-for="tos"></div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <div>
+          <button type="button" id="prevBtn" class="secondary" disabled>Back</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="nextBtn">Next</button>
+          <button type="submit" id="submitBtn" style="display:none">Submit</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="result" style="margin-top:18px;display:none">
+      <h3>Submission</h3>
+      <div class="summary" id="summary"></div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      const form = document.getElementById('multiStepForm');
+      const steps = Array.from(form.querySelectorAll('fieldset'));
+      const stepper = document.querySelectorAll('.step');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const summary = document.getElementById('summary');
+
+      let current = 0;
+
+      function updateUI(){
+        steps.forEach((fs,i)=>fs.classList.toggle('active', i===current));
+        stepper.forEach((s,i)=>s.setAttribute('aria-current', i===current ? 'true' : 'false'));
+        prevBtn.disabled = current === 0;
+        const isLast = current === steps.length - 1;
+        nextBtn.style.display = isLast ? 'none' : '';
+        submitBtn.style.display = isLast ? '' : 'none';
+      }
+
+      function clearErrors(fieldset){
+        const errs = fieldset.querySelectorAll('.errors');
+        errs.forEach(e=>e.textContent='');
+      }
+
+      function showError(input, message){
+        const holder = form.querySelector(`[data-error-for="${input.id}"]`);
+        if(holder) holder.textContent = message;
+      }
+
+      function validateStep(index){
+        const fs = steps[index];
+        clearErrors(fs);
+        const inputs = Array.from(fs.querySelectorAll('input,select,textarea'));
+        let valid = true;
+        inputs.forEach(input=>{
+          // use built-in validity first
+          if(!input.checkValidity()){
+            valid = false;
+            if(input.validity.valueMissing) showError(input, 'This field is required.');
+            else if(input.validity.typeMismatch) showError(input, 'Please enter a valid value.');
+            else if(input.validity.tooShort) showError(input, `Minimum length is ${input.getAttribute('minlength')}.`);
+            else if(input.validity.patternMismatch) showError(input, 'The value does not match the required format.');
+            else showError(input, 'Invalid value.');
+          }
+        });
+
+        // cross-field checks per step
+        if(valid && index === 1){
+          const pwd = fs.querySelector('#password');
+          const cpwd = fs.querySelector('#confirmPassword');
+          if(pwd && cpwd && pwd.value !== cpwd.value){
+            valid = false;
+            showError(cpwd, 'Passwords do not match.');
+          }
+        }
+
+        return valid;
+      }
+
+      nextBtn.addEventListener('click', ()=>{
+        if(validateStep(current)){
+          current = Math.min(steps.length - 1, current + 1);
+          updateUI();
+        }
+      });
+
+      prevBtn.addEventListener('click', ()=>{
+        current = Math.max(0, current - 1);
+        updateUI();
+      });
+
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        // validate last step too
+        if(!validateStep(current)) return;
+        // as an extra safety, validate all steps before finalizing
+        for(let i=0;i<steps.length;i++){
+          if(!validateStep(i)){
+            current = i; updateUI();
+            return;
+          }
+        }
+
+        // gather values for summary
+        const data = new FormData(form);
+        const out = {};
+        for(const [k,v] of data.entries()) out[k] = v;
+        // don't echo password
+        if(out.password) out.password = '••••••••';
+        if(out.confirmPassword) delete out.confirmPassword;
+
+        summary.innerHTML = '<pre style="white-space:pre-wrap">' + JSON.stringify(out, null, 2) + '</pre>';
+        result.style.display = '';
+        // simulate success
+        submitBtn.disabled = true; nextBtn.disabled = true; prevBtn.disabled = true;
+      });
+
+      // allow clicking stepper to navigate to previous completed steps
+      stepper.forEach((s,i)=>{
+        s.addEventListener('click', ()=>{
+          if(i <= current) { current = i; updateUI(); }
+        });
+      });
+
+      // quick accessibility: show native validation on blur
+      const blurHandler = (e) => {
+        const tgt = e.target;
+        if(tgt && (tgt.matches('input,select,textarea'))){
+          const fsIndex = steps.indexOf(tgt.closest('fieldset'));
+          // clear previous message
+          const holder = form.querySelector(`[data-error-for="${tgt.id}"]`);
+          if(holder) holder.textContent = '';
+          // run a simple check for that single field
+          if(!tgt.checkValidity()){
+            if(tgt.validity.valueMissing) showError(tgt, 'This field is required.');
+            else if(tgt.validity.typeMismatch) showError(tgt, 'Please enter a valid value.');
+            else if(tgt.validity.patternMismatch) showError(tgt, 'The value does not match the required format.');
+          }
+          // extra check for password confirmation
+          if(fsIndex===1 && tgt.id === 'confirmPassword'){
+            const pwd = document.getElementById('password');
+            if(pwd && tgt.value && pwd.value !== tgt.value) showError(tgt, 'Passwords do not match.');
+          }
+        }
+      };
+      const debouncedBlurHandler = debounce(blurHandler, 300);
+      form.addEventListener('blur', debouncedBlurHandler, true);
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
